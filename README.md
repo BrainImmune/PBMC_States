@@ -11,7 +11,7 @@ repository. Donor-level data from the source studies are not distributed.
 
 | Path | Contents |
 |---|---|
-| `figures/notebooks/` | One Jupyter notebook per figure file (Figure_1–7, Figure_S1–S12, Data_S1–S7; 26 notebooks, outputs removed), `run_all.sh` and a [README](figures/notebooks/README.md) that maps each notebook to its drawing functions. |
+| `figures/notebooks/` | One Jupyter notebook per figure file (Figure_1–7, Figure_S1–S12, Data_S1–S6; 25 notebooks, outputs removed), `run_all.sh` and a [README](figures/notebooks/README.md) that maps each notebook to its drawing functions. |
 | `figures/code/` | The drawing functions the notebooks call, the journal style applied when a figure is saved (`journal_style.py`), the notebook generator (`build_figure_notebooks.py`) and the combined PDF of all figures (`make_figures_book.py`). |
 | `figures/code/fig_data.py`, `fig.pbs` | Prepare the per-cell-type figure inputs (cell and node embeddings) from the analysis output. They need the state-definition library (`lib.py`), which will be released with the analysis code. |
 
@@ -23,11 +23,11 @@ The scripts read their inputs from absolute paths on the lab server, mostly the 
 
 ```bash
 cd figures/notebooks
-bash run_all.sh              # all 26 notebooks
+bash run_all.sh              # all 25 notebooks
 bash run_all.sh Figure_3     # selected notebooks
 ```
 
-Figures are written to `figures/final/` (Figures 1–7) and `figures/final/supp/` (Figures S1–S12, Data S1–S7).
+Figures are written to `figures/final/` (Figures 1–7) and `figures/final/supp/` (Figures S1–S12, Data S1–S6).
 
 Tested with Python 3.11.16, matplotlib 3.8.4, pandas 1.5.3, numpy 1.26.4, scipy 1.11.4, scikit-learn 1.7.2,
 statsmodels 0.14.6, umap-learn 0.5.12, nbformat 5.11.1 and nbconvert 7.17.1. The figure font is Liberation Sans

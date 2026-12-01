@@ -2,8 +2,10 @@
 
 The 35 pages of the multi-page letter supplements (Figure S1-S7, built by the letter_* scripts) are split: the 12 pages
 that carry a main claim become single-page Figures S1-S12, numbered in the order the manuscript first cites them, and
-the other 23 pages go into multi-page Data files S1-S4, S6 and S7 (user, 2026-11-30: "Trim harder (~12)"); the plasma
-atlas becomes Data S5. Panel letters restart at A on every page (a lone letter is dropped). Nothing in the letter_* scripts changes: each builder runs as usual, save_pages is intercepted,
+the other 23 pages go into multi-page Data files S1-S6 (user, 2026-11-30: "Trim harder (~12)"). The 43-page plasma
+atlas (letter_s4_atlas.py) was Data S5 until 2026-12-01, when it was dropped (user: "keep it short, maybe only show the
+significant results"; none of its 107,011 tests has q < 0.1, and Data S4 pages 9-10 already summarise the plasma
+screens); Data S6 and S7 became S5 and S6. Panel letters restart at A on every page (a lone letter is dropped). Nothing in the letter_* scripts changes: each builder runs as usual, save_pages is intercepted,
 and on every page the header label, the title, the panel letters and any in-figure cross-references are rewritten
 before the page is saved on its own.
 
@@ -38,18 +40,17 @@ OUT = JS.OUT_FINAL / 'supp'      # 2026-12-01: journal style (was figures/letter
 NEW = {('S1', 1): 1, ('S3', 1): 2, ('S4', 1): 3, ('S4', 3): 4, ('S4', 6): 5, ('S5', 1): 6, ('S5', 2): 7,
        ('S5', 13): 8, ('S5', 14): 9, ('S6', 1): 10, ('S6', 2): 11, ('S7', 1): 12}
 
-# (old figure, page) -> (Data file number, position); the plasma atlas is Data S5 (atlas() below)
+# (old figure, page) -> (Data file number, position)
 DATA = {('S2', 1): (1, 1), ('S2', 2): (1, 2), ('S2', 3): (1, 3),
         ('S3', 2): (2, 1), ('S3', 3): (2, 2), ('S3', 4): (2, 3), ('S3', 5): (2, 4),
         ('S4', 2): (3, 1), ('S4', 4): (3, 2), ('S4', 5): (3, 3),
         ('S5', 3): (4, 1), ('S5', 4): (4, 2), ('S5', 5): (4, 3), ('S5', 6): (4, 4), ('S5', 7): (4, 5),
         ('S5', 8): (4, 6), ('S5', 9): (4, 7), ('S5', 10): (4, 8), ('S5', 11): (4, 9), ('S5', 12): (4, 10),
-        ('S5', 15): (6, 1), ('S5', 16): (6, 2),
-        ('S6', 3): (7, 1)}
+        ('S5', 15): (5, 1), ('S5', 16): (5, 2),
+        ('S6', 3): (6, 1)}
 DATA_TITLE = {1: 'Cell states of the other 15 cell types', 2: 'Donor-level state analyses in full',
               3: 'Chromatin of cell states in full', 4: 'State abundance in disease in full',
-              5: 'Plasma atlas: every state × assay estimate of every plasma screen',
-              6: 'Gene expression within states in full', 7: 'State eQTLs per state and per cell type'}
+              5: 'Gene expression within states in full', 6: 'State eQTLs per state and per cell type'}
 
 # new figure titles (None: keep the page's own title)
 TITLE = {
@@ -171,29 +172,11 @@ def main():
             f.write('new\told_figure_page\told_letters\tnew_letters\ttitle\n')
             for r in rows:
                 f.write(f'{r["label"]}\t{r["old"]}\t{r["letters"]}\t{r["new_letters"]}\t{r["title"]}\n')
-        atlas()
     else:
         for m, pages in data_pages.items():
             for _, C in pages:
                 plt.close(C.fig)
     assert sorted(NEW.values()) == list(range(1, 13)) and len(rows) == 35, len(rows)
-
-
-def atlas():
-    """The 43-page plasma atlas as Data S5 (header 'Figure S5 · plasma atlas · k/43' -> 'Data S5 · k/43')."""
-    orig = FL.LetterCanvas.header
-
-    def header(self, label, title):
-        k, n = label.rsplit(' · ', 1)[1].split('/')
-        return orig(self, f'Data S5, page {k} of {n}', title)
-    FL.LetterCanvas.header = header
-    import letter_s4_atlas as A
-    A.OUT_LETTER = OUT
-    A.FINISH = lambda fig: JS.restyle(fig, 'data')
-    A.build_atlas()
-    FL.LetterCanvas.header = orig
-    (OUT / 'Figure_S5_plasma_atlas.pdf').rename(OUT / 'Data_S5.pdf')
-    print('Data S5 (plasma atlas) written', flush=True)
 
 
 # ------------------------------------------------------------------------------------------------ one page at a time

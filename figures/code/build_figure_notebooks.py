@@ -1,16 +1,18 @@
 """Write the figure notebooks: one notebook per figure file, all in figures/notebooks/ (2026-12-01, user request:
 "organize the figure codes (jupyter notebooks), in one folder").
 
-usage: build_figure_notebooks.py            (run from figures/code/; rewrites every notebook)
+usage: build_figure_notebooks.py [Figure_3 Data_S5 ...]    (run from figures/code/; default: rewrites every notebook)
 
 Each notebook draws one figure and writes it to figures/final/ (main figures) or figures/final/supp/ (Figures S1-S12,
-Data S1-S7), restyled by journal_style.py. The drawing functions stay in figures/code/ (one module per figure), so the
+Data S1-S6), restyled by journal_style.py. The drawing functions stay in figures/code/ (one module per figure), so the
 notebooks and the command-line builders give identical files:
 - Figures 1-7: one cell per panel, with the call and position used on the page.
 - Figures S1-S12: draw the source page, renumber its panel letters (supp_single_pages.rewrite), save.
-- Data S1-S7: draw the pages, renumber, save as one multi-page PDF (Data S5: the plasma atlas).
+- Data S1-S6: draw the pages, renumber, save as one multi-page PDF. (The plasma atlas, Data S5 until 2026-12-01,
+  was dropped; Data S6 and S7 became S5 and S6.)
 Run all: bash figures/notebooks/run_all.sh  (kernel: mousemodels)
 """
+import sys
 import textwrap
 from pathlib import Path
 
@@ -43,9 +45,8 @@ TITLES = {
     'Data_S2': 'Donor-level state analyses in full',
     'Data_S3': 'Chromatin of cell states in full',
     'Data_S4': 'State abundance in disease in full',
-    'Data_S5': 'Plasma atlas',
-    'Data_S6': 'Gene expression within states in full',
-    'Data_S7': 'State eQTLs per state and per cell type',
+    'Data_S5': 'Gene expression within states in full',
+    'Data_S6': 'State eQTLs per state and per cell type',
 }
 
 SETUP = """
@@ -255,11 +256,6 @@ def data_notebook(name):
 
         Draws the pages of Data S{m} and writes `figures/final/supp/Data_S{m}.pdf` (letter pages, journal style with a
         one-line header per page).""")
-    if m == 5:
-        return [head, code(SETUP), code('import supp_single_pages as SP'), md('## Draw and save (43 pages)'),
-                code("""
-        SP.atlas()                       # letter_s4_atlas.build_atlas: cover page + one page per block of assays
-        print(SP.OUT / 'Data_S5.pdf')""")]
     return [head, code(SETUP), code('import supp_single_pages as SP'), md('## Draw'), code(f"""
         src = SP.data_source({m})                           # [(earlier supplement, page), ...] in page order
         print(src)
@@ -274,13 +270,13 @@ def data_notebook(name):
 
 RUN_ALL = """#!/bin/bash
 # Execute every figure notebook in this folder (main figures, supplementary figures, Data files), one after another.
-# usage: bash figures/notebooks/run_all.sh [Figure_3 Data_S2 ...]      (default: all 26)
+# usage: bash figures/notebooks/run_all.sh [Figure_3 Data_S2 ...]      (default: all 25)
 # Output: figures/final/ and figures/final/supp/; the executed notebooks keep their output (figures shown inline).
 here=$(cd "$(dirname "$0")" && pwd)
 bin=/public/slst/home/wangwl1/MouseModels/.software/miniforge3/envs/mousemodels/bin
 export OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 NUMBA_NUM_THREADS=2
 names=("$@")
-[ ${#names[@]} -eq 0 ] && names=(Figure_{1..7} Figure_S{1..12} Data_S{1..7})
+[ ${#names[@]} -eq 0 ] && names=(Figure_{1..7} Figure_S{1..12} Data_S{1..6})
 mkdir -p "$here/logs"
 for nb in "${names[@]}"; do
     start=$(date +%s)
@@ -294,7 +290,8 @@ done
 
 def main():
     OUT.mkdir(exist_ok=True)
-    names = list(TITLES)
+    names = sys.argv[1:] or list(TITLES)          # 2026-12-01: optional names, so executed notebooks keep their output
+    assert set(names) <= set(TITLES), set(names) - set(TITLES)
     for name in names:
         if name in MAIN:
             cells = main_notebook(name)

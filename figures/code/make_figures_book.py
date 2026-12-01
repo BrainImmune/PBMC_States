@@ -4,7 +4,7 @@ usage: make_figures_book.py
 Output: figures/final/Figures_complete.pdf
   page 1        contents (figure, title, page number)
   pages 2-8     Figures 1-7
-  then          Figures S1-S12 (one page each), then Data S1-S7 (Data S5 is the 43-page plasma atlas)
+  then          Figures S1-S12 (one page each), then Data S1-S6
 The pages are the files in figures/final/ (main) and figures/final/supp/ (supplement) unchanged: figures keep their own
 size (cropped to the content), Data pages are letter pages. Ghostscript merges them with lossless image settings (no
 downsampling, Flate only) and adds one bookmark per figure. Titles come from the manuscript legends
@@ -28,7 +28,7 @@ from figstyle_letter import MARGIN, PAGE_H, PAGE_W  # noqa: E402
 PAPER = 'Cell-state resolution of human immune cells reveals disease and genetic effects missed at the cell-type level'
 PARTS = ([(f'Figure {k}', f'Figure_{k}') for k in range(1, 8)]
          + [(f'Figure S{k}', f'supp/Figure_S{k}') for k in range(1, 13)]
-         + [(f'Data S{k}', f'supp/Data_S{k}') for k in range(1, 8)])
+         + [(f'Data S{k}', f'supp/Data_S{k}') for k in range(1, 7)])
 OUT = JS.OUT_FINAL / 'Figures_complete.pdf'
 INK, SOFT = JS.INK, JS.SOFT
 
@@ -38,7 +38,7 @@ def n_pages(pdf):
     return int(next(ln.split()[-1] for ln in info.splitlines() if ln.startswith('Pages:')))
 
 
-def contents_page(rows, path, atlas):
+def contents_page(rows, path):
     JS._fonts()
     fig = plt.figure(figsize=(PAGE_W, PAGE_H), facecolor='white')
 
@@ -61,8 +61,7 @@ def contents_page(rows, path, atlas):
         text(xt, y, '\n'.join(lines), fontsize=6.5, linespacing=1.15)
         text(xp, y, str(page), fontsize=6.5, ha='right')
         y += .15 * len(lines) + .04
-    text(xl, PAGE_H - MARGIN - .12, f'The plasma atlas (pages {atlas[0]}–{atlas[1]}) is optional for printing. '
-         'Bookmarks in this PDF jump to each figure.', color=SOFT, fontsize=6)
+    text(xl, PAGE_H - MARGIN - .12, 'Bookmarks in this PDF jump to each figure.', color=SOFT, fontsize=6)
     fig.savefig(path)
     plt.close(fig)
     return y
@@ -81,15 +80,13 @@ def main():
         marks.append((f'{label} · {title}', page))
         if label.startswith('Data S'):
             rows.append((label, f'{title} ({n} page{"s" if n > 1 else ""})', f'{page}–{page + n - 1}' if n > 1 else page))
-            if label == 'Data S5':
-                atlas = (page, page + n - 1)
         else:
             rows.append((label, title, page))
         page += n
     total = page - 1
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        bottom = contents_page(rows, tmp / 'contents.pdf', atlas)
+        bottom = contents_page(rows, tmp / 'contents.pdf')
         print(f'contents page: table ends at {bottom:.2f} in (limit {PAGE_H - MARGIN - .2:.2f})', flush=True)
         with open(tmp / 'marks.ps', 'w') as fh:
             fh.write(f'[/Title {pdfmark_string("Figures · " + PAPER)} /DOCINFO pdfmark\n')

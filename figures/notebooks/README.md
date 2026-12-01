@@ -1,7 +1,7 @@
 # Figure notebooks
 
 One notebook per figure file of the manuscript, all in this folder. Each notebook draws its figure from the analysis
-results and writes it to `figures/final/` (Figures 1–7) or `figures/final/supp/` (Figures S1–S12 and Data S1–S7).
+results and writes it to `figures/final/` (Figures 1–7) or `figures/final/supp/` (Figures S1–S12 and Data S1–S6).
 Kernel: `mousemodels`.
 
 | Notebook | Drawing functions (in `figures/code/`) |
@@ -23,9 +23,8 @@ Kernel: `mousemodels`.
 | `Data_S2.ipynb` | `letter_s3.py`, pages 2–5 |
 | `Data_S3.ipynb` | `letter_atac.s4_pages`, pages 2, 4 and 5 |
 | `Data_S4.ipynb` | `letter_disease.MAKERS`, pages 3–12 (`letter_s4.py`) |
-| `Data_S5.ipynb` | `letter_s4_atlas.py` (plasma atlas, 43 pages) |
-| `Data_S6.ipynb` | `letter_disease.MAKERS`, pages 15–16 |
-| `Data_S7.ipynb` | `letter_s6.page3` |
+| `Data_S5.ipynb` | `letter_disease.MAKERS`, pages 15–16 |
+| `Data_S6.ipynb` | `letter_s6.page3` |
 
 ## How the notebooks are laid out
 
@@ -57,9 +56,9 @@ Run the cells from top to bottom: later panels are placed below the ones drawn b
 |---|---|
 | Run every notebook | `bash run_all.sh` (logs in `logs/`) |
 | Run some notebooks | `bash run_all.sh Figure_3 Data_S2` |
-| Rebuild the notebooks | `python build_figure_notebooks.py` (in `figures/code`; overwrites the notebooks) |
+| Rebuild the notebooks | `python build_figure_notebooks.py [Figure_3 ...]` (in `figures/code`; overwrites the named notebooks, or all of them) |
 | Command-line build, main figures | `python letter_fig1.py 1`, … (in `figures/code`) |
 | Command-line build, supplement | `python supp_single_pages.py build` (in `figures/code`) |
 | Combined PDF | `python make_figures_book.py` (in `figures/code`; writes `figures/final/Figures_complete.pdf`) |
 
-The notebooks and the command-line builders call the same functions. On 2026-12-01 the 19 figure PNGs from both were byte-identical and the 7 Data PDFs had the same page counts; running all 26 notebooks took 8.5 min.
+The notebooks and the command-line builders call the same functions. On 2026-12-01 the 19 figure PNGs from both were byte-identical and the Data PDFs had the same page counts; running all notebooks takes about 8 min.

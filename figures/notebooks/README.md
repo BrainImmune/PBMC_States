@@ -32,7 +32,7 @@ Kernel: `mousemodels`.
   function at its place on the page (positions in inches from the top-left corner). The last cell saves the figure.
 - **Figures S1–S12**: the page is drawn by its page function, its panel letters are renumbered from A
   (`supp_single_pages.rewrite`), and the figure is saved.
-- **Data S1–S7**: the pages are drawn, given a one-line header ("Data S4, page 3 of 10"), and saved as one PDF.
+- **Data S1–S6**: the pages are drawn, given a one-line header ("Data S4, page 3 of 10"), and saved as one PDF.
 
 Run the cells from top to bottom: later panels are placed below the ones drawn before them.
 

@@ -1,0 +1,12 @@
+#!/bin/bash
+#PBS -N az18_fig
+#PBS -j oe
+# qsub -q slst_fat -l ... -v POP=<group>[,FIT_MIN=20][,CELLS=60000] fig.pbs
+set -euo pipefail
+umask 027
+base=/public/slst/home/wangwl1/PBMC/revision1/azimuth18
+py=/public/slst/home/wangwl1/MouseModels/.software/miniforge3/envs/mousemodels/bin/python
+export FIT_MIN=${FIT_MIN:-50} OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 NUMBA_NUM_THREADS=4 MPLBACKEND=Agg
+cd "$base"
+mkdir -p figures/logs
+$py -u figures/code/fig_data.py "$base" "$POP" ${CELLS:-} >"figures/logs/fig_data.$POP.log" 2>&1
